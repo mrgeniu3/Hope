@@ -37,4 +37,37 @@ show_history() {
     if [[? -eq0&& -n"choice"]]; then
          dialog --title "Content: choice" --textbox"RESULTS_DIR/$choice" 20 70
     fi 
-}
+    }
+
+while true; do 
+    CHOICE=$(dialog --clear --title "Wikipedia TTY Client"\
+    --menu "Select an option:"15 50 4\
+    1"Search Wikipedia"\
+    2"View Search History"\
+    3"View Saved Results"\
+    4"Exit"\
+    3>&1 1>&2 2>&3
+    )
+
+  if [[ ? -ne0]]||[["CHOICE"=="4"]]; then
+    clear
+    echo -e "GREENGoodbye!{NC}"
+    exit 0
+  fi
+
+  case $CHOICE in 
+  1) 
+     QUERY=$(dialog --clear --title "Search" --inputbox "Enter search query:" 10 50 3>&1 1>&2 2>&3)
+      if [[$? -eq 0]]; then
+         search_wikipedia "$QUERY"
+
+        fi
+    ;;
+    2)
+       show_history
+       ;;
+    3)
+        show_saved_results
+        ;;
+   esac
+done
