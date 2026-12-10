@@ -79,4 +79,31 @@ search_wikipedia() {
         menu_items+=("idx""short_line")
         ((idx++))
     done <<< "$results"
+
+    local choice status
+      choice=(dialog --clear --title "Search Results" --menu "Select a result:"208010" {menu_items[@]}" 3>&1 1>&2 2>&3)
+      status=$?
+
+      if [[ status -ne0|| -z"choice"]]; then
+        return 0
+      fi 
+     
+     local picked_text="${menu_items[$((choice*2-1))]}"
+     local ts
+     ts=$(date +%Y%m%d_%H%M%S)
+     local out_file="$RESULTS_DIR/rsult_${ts}.txt"
+
+     {
+        printf 'Query: %s\n' "$query"
+        printf 'Result: %s\n' "$picked_text"
+     }>"$out_file"
+
+     log_event "INFO" "Saved result to: $out_file"
+     printf 'Result saved to %s\n' "$out_file"
+
+     clear
+     printf --'---Result---\n'
+     printf '%s\n' "$picked_text"
+     printf --'--------------\n'
+     read -r -p "Press Enter to return to menu..."
 }
