@@ -34,69 +34,49 @@ for (( i=0; < len; i++ )); do
 
 search_wikipedia() {
     local query="$1"
-    
-    if [[ -z "$query" ]]; then
-        echo -e "REDError: Search query can not be empty.{NC}"
-        return 1
-    fi
 
-    echo -e "${YELLOW}Searching for: query...{Nc}"
+    if [[ -z "$query" ]]; then
+        printf 'Error: Search query cannot be empty.\n'
+        return 1
+    fi 
+
+    log_event "INFO" "Searching for: $query"
+    printf 'Searching for: $s ...\n' "$query"
 
     local encoded_query
-    encoded_query=(urlencode"query")
-    
+    encoded_query=(urlencode"$query")
+
     local response
     if ! response=
-    (curl - fsSL"https://en.wikipedia.org/w/api.php?action = query&list = search&srsearch= {encoded_query}&format=json"); then
-        echo -e "REDError: Failed to reach Wikipedia.{NC}"
-        return 1
-    filt
-
-    local results
-    results=$(printf '%s\n'"$response" |jq -r'.query.search[]? |"\(.title)-\(.snippet| gsub("<[^>]*>";""))"')
-
-    if [[ -z "$results" ]]; then
-        echo -e "RED No results found.{NC}"
+    (curl - fsSL"https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch={encoded_query}&format=json"); then
+        log_event "ERROR" "Network request failed for query: $query"
+        printf 'Error: Failed to connect to the internet.\n'
         return 1
     fi
 
-    printf '%s\n'"query" >> "HISTORY_FILE"
+    local results 
+    if ! results=$(printf '%s\n' "%response" | jq -r '.query.search[]? | "\(.title)-\(.snippet | gsub("<[^>]*>";""))"'); then
+        log_event "ERROR" "Failed to parse API response for query: $query"
+        printf 'Error: Invalid response from Wikipedia.\n'
+        return 1
+    fi
+
+    if [[ -z "$results" ]]; then
+        log_event "INFO" "No results found for: $query" 
+        printf 'No results found.\n'
+        return 1
+    fi 
+
+    log_event "INFO" "Successfully retrieved results for: $query"
+    printf '$s\n' "query" >> "HISTORY_FILE" 2>/dev/null || true
 
     local menu_items=()
     local idx=1
     while IFS= read -r line; do
-        [[ -z "$line" ]]&& continue
-        local short_line
-        short_line=(printf'%s'"line" |cut -c 1-100)
+        [[ -z "$line" ]] && continue
+        local short line 
+        short_line=(printf'%s'"line" | cut -c 1-100)
         menu_items+=("idx""short_line")
         ((idx++))
     done <<< "$results"
-
-    local choice status 
-
-    choice=(dialog --clear --title"Search Results" --menu"Selectaresult:"208010"{menu_items[@]}" 3>&1 1>&2 2>&3)
-    status=$?
-    
-    if [[status - ne0|| - z"choice"]]; then
-       return 0
-    fi
-
-    local picked_text="${menu_items[$((choice*2-1))]}"
-    local ts
-    ts=$(date +%Y%m%d_%H%M%S)
-    local out_file="$RESULTS_DIR/result_${ts}.txt"
-
-    {
-        echo "Query: $query"
-        echo "Result: $picked_text"
-    
-    }> "$out_file"
-
-    echo -e "${GREEN}Result saved to out file{NC}"
-
-    clear
-    echo -e "BLUE ---ResultDetails---{NC}"
-    printf '%s\n'"$picked_text"
-    echo -e "BLUE -------------------{NC}"
-    read -r -p "Press Enter to return to menu..." 
 }
