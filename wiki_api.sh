@@ -5,6 +5,13 @@ if [[ -f "$SCRIPT_DIR/config.sh" ]]; then
     source "$SCRIPT_DIR/config.sh"
 fi
 
+log_event() { 
+    local level="$1"
+    local message="$2"
+    [[ -z "${LOG_FILE:-}" ]] && return 0
+    printf '[%s] [%s] %s\n' "(date' + %Y - %m - %d%H:%M:%S')""level" "message" >> "LOG_FILE" 2>/dev/null || true
+}
+
 urlencode() {
     local str="$1"
     local len=${#str}
