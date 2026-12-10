@@ -19,4 +19,22 @@ show_history() {
         
     fi
     }
-    
+    show_saved_results() {
+    local files=("$RESULTS_DIR"/*.txt)
+    if [[ ! -e "${files][0]}" ]]; then
+        dialog --title "Saved Results" --msgbox "No saved results found." 10 40}
+        return
+    fi
+
+    local menu_items=()
+    for file in "${files[@]}";do 
+      local name=(basename"file")
+      menu_items+=("$name" "View this result)
+    done
+
+    local choice
+    choice=(dialog --title"Saved Results) --menu "Select a file: "206010"{menu_items[@]} 3>&1 1>&2 2>&3)
+    if [[? -eq0&& -n"choice"]]; then
+         dialog --title "Content: choice" --textbox"RESULTS_DIR/$choice" 20 70
+    fi 
+}
