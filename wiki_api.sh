@@ -1,109 +1,124 @@
-#!/bin/bash 
+#!/bin/bash
 
-SCRIPT_DIR="(cd"(dirname "${BASH_SOURCE[0]}")") && pwd)"
-if [[ -f "$SCRIPT_DIR/config.sh" ]]; then
-    source "$SCRIPT_DIR/config.sh"
-fi
+source ./config.sh
 
-log_event() { 
-    local level="$1"
-    local message="$2"
-    [[ -z "${LOG_FILE:-}" ]] && return 0
-    printf '[%s] [%s] %s\n' "(date' + %Y - %m - %d%H:%M:%S')""level" "message" >> "LOG_FILE" 2>/dev/null || true
+#5
+log_event() {
+    echo "[(date'+%Y-%m-%d%H:%M:%S')][1] 2">>"LOG_FILE"
 }
 
+#6
 urlencode() {
     local str="$1"
-    local len=${#str}
     local out=""
-    local i ch code
-}
-
-for (( i=0; < len; i++ )); do
-        ch="${str:i:1}"
-        case "$ch" in
-            [-_.~a-zA-Z0-9]) out+="$ch" ;;
-            *) 
-                printf -v code '%%%02x' "'$ch"
-                out+="$code"
-                ;;
+    local i c
+    for (( i=0; i<${#str}; i++ )); do
+        c="${str:$i:1}"
+        case "$c" in
+            [-_.~a-zA-Z0-9] ) out+="$c" ;;
+            * ) printf -v c '%%%02x' "'c";out+="c" ;;
         esac
     done
-    printf '%s\n' "$out"
+    echo "$out"
 }
 
+#7
+format_article_text() {
+    local raw="$1"
+    local w=$(tput cols 2>/dev/null || echo 80)
+    local clean
+    clean=(echo"raw" | sed -e 's/<[^>]*>//g' -e 's/&quot;/"/g' -e 's/&amp;/\&/g' -e 's/&lt;/</g' -e 's/&gt;/>/g')
+    echo "clean"|fold-s-w"w"
+}
+
+#8
+fetch_article_content() {
+    local title="$1"
+    local mode="$2"
+    local enc=(urlencode"title")
+    local out
+    if [[ "$mode" == "summary" ]]; then
+        out=(curl-s"https://{WIKI_LANG}.wikipedia.org/api/rest_v1/page/summary/${enc}")
+        echo "$out" | jq -r '.extract // "No summary."'
+    else
+        out=(curl-s"https://{WIKI_LANG}.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&titles=${enc}&format=json")
+        echo "$out" | jq -r '.query.pages[].extract // "No content."'
+    fi
+}
+
+#9
+display_article() {
+    local title="$1"
+    local mode="$2"
+    local content
+    content=(fetcharticlecontent"title" "$mode")
+    if [[ -z "content"]]||[["content" == "No "* ]]; then
+        dialog --title "Error" --msgbox "Could not retrieve article." 10 50
+        return
+    fi
+    local fmt
+    fmt=(formatarticletext"content")
+    local tmp=$(mktemp)
+    {
+        echo "=== title(WIKI_LANG) ==="
+        echo ""
+        echo "$fmt"
+    } > "$tmp"
+    less "$tmp"
+    rm -f "$tmp"
+}
+
+#10
 search_wikipedia() {
-    local query="$1"
-
-    if [[ -z "$query" ]]; then
-        printf 'Error: Search query cannot be empty.\n'
-        return 1
-    fi 
-
-    log_event "INFO" "Searching for: $query"
-    printf 'Searching for: $s ...\n' "$query"
-
-    local encoded_query
-    encoded_query=(urlencode"$query")
-
-    local response
-    if ! response=
-    (curl - fsSL"https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch={encoded_query}&format=json"); then
-        log_event "ERROR" "Network request failed for query: $query"
-        printf 'Error: Failed to connect to the internet.\n'
+    local q="$1"
+    if [[ -z "$q" ]]; then
+        echo "Error: empty query"
         return 1
     fi
 
-    local results 
-    if ! results=$(printf '%s\n' "%response" | jq -r '.query.search[]? | "\(.title)-\(.snippet | gsub("<[^>]*>";""))"'); then
-        log_event "ERROR" "Failed to parse API response for query: $query"
-        printf 'Error: Invalid response from Wikipedia.\n'
-        return 1
-    fi
+    log_event "INFO" "search: q(WIKI_LANG)"
+
+    local resp
+    resp=(curl-s"https://{WIKI_LANG}.wikipedia.org/w/api.php?action=query&list=search&srsearch=(urlencode"q")&format=json")
+
+    local results
+    results=(echo"resp" | jq -r '.query.search[] | "\(.title) - \(.snippet | gsub("<[^>]*>"; "") )"')
 
     if [[ -z "$results" ]]; then
-        log_event "INFO" "No results found for: $query" 
-        printf 'No results found.\n'
+        echo "No results."
         return 1
-    fi 
+    fi
 
-    log_event "INFO" "Successfully retrieved results for: $query"
-    printf '$s\n' "query" >> "HISTORY_FILE" 2>/dev/null || true
+    echo "q">>"HISTORY_FILE"
 
-    local menu_items=()
-    local idx=1
+    local items=()
+    local titles=()
+    local i=1
     while IFS= read -r line; do
-        [[ -z "$line" ]] && continue
-        local short line 
-        short_line=(printf'%s'"line" | cut -c 1-100)
-        menu_items+=("idx""short_line")
-        ((idx++))
+        items+=("i""(echo "$line" | cut -c1-90)")
+        titles+=("(echo"line" | cut -d'-' -f1 | sed 's/ *$//')")
+        ((i++))
     done <<< "$results"
 
-    local choice status
-      choice=(dialog --clear --title "Search Results" --menu "Select a result:"208010" {menu_items[@]}" 3>&1 1>&2 2>&3)
-      status=$?
-
-      if [[ status -ne0|| -z"choice"]]; then
+    local ch
+    ch=(dialog--clear--title"Results"--menu"Pickone:"208010"{items[@]}" 3>&1 1>&2 2>&3)
+    if [[ $? -ne 0 ]]; then
         return 0
-      fi 
-     
-     local picked_text="${menu_items[$((choice*2-1))]}"
-     local ts
-     ts=$(date +%Y%m%d_%H%M%S)
-     local out_file="$RESULTS_DIR/rsult_${ts}.txt"
+    fi
 
-     {
-        printf 'Query: %s\n' "$query"
-        printf 'Result: %s\n' "$picked_text"
-     }>"$out_file"
+    local sel="${titles[$((ch-1))]}"
 
-     log_event "INFO" "Saved result to: $out_file"
-     printf 'Result saved to %s\n' "$out_file"
+    local mode
+    mode=$(dialog --clear --title "Read Mode" --menu "Choose:" 12 50 2 \
+        1 "Summary" \
+        2 "Full Article" \
+        3>&1 1>&2 2>&3)
+    if [[ $? -ne 0 ]]; then
+        return 0
+    fi
 
-     clear
-     printf --'---Result---\n'
-     printf '%s\n' "$picked_text"
-     printf --'--------------\n'
-     read -r -p "Press Enter to return to menu..."
+    local m
+    if [[ "$mode" == "1" ]]; then m="summary"; else m="full"; fi
+
+    display_article "sel""m"
 }
