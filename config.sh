@@ -19,3 +19,7 @@ fi
 
 #4
 THEME="${THEME:-dark}"
+
+#16
+BOOKMARKS_FILE="$HOME/.wiki_tty_bookmarks"
+touch "$BOOKMARKS_FILE" 2>/dev/null
