@@ -78,7 +78,7 @@ search_wikipedia() {
         return 1
     fi
 
-    log_event "INFO" "search: q(WIKI_LANG)"
+    log_event "INFO" "search: $q ($WIKI_LANG)"
 
     local resp
     resp=(curl-s"https://{WIKI_LANG}.wikipedia.org/w/api.php?action=query&list=search&srsearch=(urlencode"q")&format=json")
