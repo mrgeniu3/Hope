@@ -84,7 +84,7 @@ search_wikipedia() {
     resp=(curl-s"https://{WIKI_LANG}.wikipedia.org/w/api.php?action=query&list=search&srsearch=(urlencode"q")&format=json")
 
     local results
-    results=(echo"resp" | jq -r '.query.search[] | "\(.title) - \(.snippet | gsub("<[^>]*>"; "") )"')
+    results=$(echo "$resp" | jq -r '.query.search[] | "\(.title) - \(.snippet | gsub("<[^>]*>"; ""))"')
 
     if [[ -z "$results" ]]; then
         echo "No results."
