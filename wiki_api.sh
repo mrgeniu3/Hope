@@ -4,7 +4,9 @@ source ./config.sh
 
 #5
 log_event() {
-    echo "[(date'+%Y-%m-%d%H:%M:%S')][1] 2">>"LOG_FILE"
+   local level="$1"
+   local msg="$2"
+   echo "[$(date '+%Y-%m-%d %H:%M:%S:')] [$level] $msg" >> "$LOG_FILE"
 }
 
 #6
