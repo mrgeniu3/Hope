@@ -29,8 +29,8 @@ format_article_text() {
     local raw="$1"
     local w=$(tput cols 2>/dev/null || echo 80)
     local clean
-    clean=(echo"raw" | sed -e 's/<[^>]*>//g' -e 's/&quot;/"/g' -e 's/&amp;/\&/g' -e 's/&lt;/</g' -e 's/&gt;/>/g')
-    echo "clean"|fold-s-w"w"
+    clean=$(echo "$raw" | sed -e 's/<[^>]*>//g')
+    echo "$clean" | fold -s -w "$w"
 }
 
 #8
