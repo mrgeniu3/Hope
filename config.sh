@@ -10,6 +10,7 @@ _HOPE_TTY_CONFIG_LOADED=1
 HISTORY_FILE="$HOME/.wiki_tty_history"
 LOG_FILE="$HOME/.wiki_tty.log"
 RESULTS_DIR="$HOME/.wiki_tty_results"
+BOOKMARKS_FILE="$HOME/.wiki_tty_bookmarks"
 WIKI_LANG_FILE="$HOME/.wiki_tty_lang"
 THEME_FILE="$HOME/.wiki_tty_theme"
 
@@ -28,6 +29,10 @@ if [[ -s "$THEME_FILE" ]]; then
     THEME=$(<"$THEME_FILE")
 fi
 
+RED='\033[0;31m'
+GREEN='\033[0;32m'
+YELLOW='\033[0;33m'
+BLUE='\033[0;34m'
+CYAN='\033[0;36m'
+NC='\033[0m'
 
-BOOKMARKS_FILE="$HOME/.wiki_tty_bookmarks"
-touch "$BOOKMARKS_FILE" 2>/dev/null
