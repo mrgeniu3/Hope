@@ -36,3 +36,25 @@ BLUE='\033[0;34m'
 CYAN='\033[0;36m'
 NC='\033[0m'
 
+apply_theme() {
+    if [[ "$THEME" == "light" ]]; then
+        export DIALOGRC="$HOME/.dialogrc_light"
+        cat > "$DIALOGRC" <<'EOF'
+use_shadow = OFF
+screen_color = (CYAN,BLACK,ON)
+title_color = (BLUE,BLACK,ON)
+border_color = (BLACK,BLACK,ON)
+button_color = (BLACK,CYAN,ON)
+EOF
+   else
+       export DIALOGRC="$HOME/.dialogrc_dark"
+       cat > "$DIALOGRC" <<'EOF'
+use_shadow = ON
+screen_color = (WHITE,BLUE,ON)
+title_color = (YELLOW,BLUE,ON)
+border_color = (WHITE,BLUE,ON)
+button_color = (BLACK,WHITE,ON)
+EOF
+    fi
+}
+apply_theme
