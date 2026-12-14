@@ -46,9 +46,9 @@ title_color = (BLUE,BLACK,ON)
 border_color = (BLACK,BLACK,ON)
 button_color = (BLACK,CYAN,ON)
 EOF
-   else
-       export DIALOGRC="$HOME/.dialogrc_dark"
-       cat > "$DIALOGRC" <<'EOF'
+    else
+        export DIALOGRC="$HOME/.dialogrc_dark"
+        cat > "$DIALOGRC" <<'EOF'
 use_shadow = ON
 screen_color = (WHITE,BLUE,ON)
 title_color = (YELLOW,BLUE,ON)
