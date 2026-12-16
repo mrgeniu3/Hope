@@ -45,17 +45,18 @@ format_article_text() {
 
 
 fetch_article_content() {
-    local title="$1"
-    local mode="$2"
-    local enc
-    enc=$(urlencode "$title")
-    local out
-    if [[ "$mode" == "summary" ]]; then
-        out=$(curl -s "https://${WIKI_LANG}.wikipedia.org/api/rest_v1/page/summary/${enc}")
-        echo "$out" | jq -r '.extract // "No summary."'
-    else
-        out=$(curl -s "https://${WIKI_LANG}.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&titles=${enc}&format=json")
-        echo "$out" | jq -r '.query.pages[].extract // "No content."'
+    local article_title="$1"
+    local fetch_mode="$2"
+    local encoded_title
+    encoded_title=$(urlencode "$article_title")
+
+    local api_payload
+    if [[ "$fetch_mode" == "summary" ]]; then
+        api_payload=$(curl -fsSL "https://${WIKI_LANG}.wikipedia.org/api/rest_v1/page/summary/${encoded_title}" 2>/dev/null)
+        printf '%s\n' "$api_payload" | jq -r '.extract // "No summary."'
+    else 
+        api_payload=$(curl -fsSL "https://${WIKI_LANG}.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&titles=${encoded_title}&format=json" 2>/dev/null)
+        printf '%s\n' "$api_payload" | jq -r '.query.pages[].extract // "No content."'
     fi
 }
 
