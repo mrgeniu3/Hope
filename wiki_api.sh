@@ -12,27 +12,35 @@ log_event() {
 
 
 urlencode() {
-    local str="$1"
-    local out=""
-    local i c hex
-    for (( i=0; i<${#str}; i++ )); do
-        c="${str:$i:1}"
-        case "$c" in
-            [-_.~a-zA-Z0-9] ) out+="$c" ;;
-            * ) printf -v hex '%%%02x' "'$c"; out+="$hex" ;;
+    local raw_input="$1"
+    local encoded_str=""
+    local pos ch hex_byte
+
+    for (( pos=0; pos<${#raw_input}; pos++ )); do 
+        ch="${raw_input:pos:1}"
+        case "$ch" in
+             [-_.~a-zA-Z0-0] )
+                  encoded_str+="$ch"
+                  ;;
+            * )
+                printf -v hex_byte '%%%02X' "'$ch"
+                encoded_str+="$hex_byte"
+                ;;
         esac
     done
-    echo "$out"
+
+    printf '%s\n' "$encoded_str"
 }
 
 
 format_article_text() {
-    local raw="$1"
-    local w
-    w=$(tput cols 2>/dev/null || echo 80)
-    local clean
-    clean=$(echo "$raw" | sed -e 's/<[^>]*>//g')
-    echo "$clean" | fold -s -w "$w"
+    local raw_html="$1"
+    local cols
+    cols=$(tput cols 2>/dev/null || echo 80)
+
+    local stripped_text
+    stripped_text=$(printf '%s' "raw_html" | sed -e 's/<[^>]*>//g' -e 's/&quot;/"/g' -e 's/&amp;/\&/g' -e 's/&lt;/</g' -e 's/&gt;/>/g')
+    printf '%s\n' "$stripped_text" | fold -s -w "$cols"
 }
 
 
