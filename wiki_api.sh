@@ -1,15 +1,16 @@
 #!/bin/bash
 
-source ./config.sh
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "$SCRIPT_DIR/config.sh"
 
-#5
+
 log_event() {
-   local level="$1"
-   local msg="$2"
-   echo "[$(date '+%Y-%m-%d %H:%M:%S')] [$level] $msg" >> "$LOG_FILE"
+    local severity="$1"
+    local log_message="$2"
+    printf '[%s] [%s] %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$severity" "$log_message" >> "$LOG_FILE"
 }
 
-#6
+
 urlencode() {
     local str="$1"
     local out=""
@@ -24,7 +25,7 @@ urlencode() {
     echo "$out"
 }
 
-#7
+
 format_article_text() {
     local raw="$1"
     local w
@@ -34,7 +35,7 @@ format_article_text() {
     echo "$clean" | fold -s -w "$w"
 }
 
-#8
+
 fetch_article_content() {
     local title="$1"
     local mode="$2"
@@ -50,7 +51,7 @@ fetch_article_content() {
     fi
 }
 
-#9
+
 display_article() {
     local title="$1"
     local mode="$2"
@@ -73,7 +74,7 @@ display_article() {
     rm -f "$tmp"
 }
 
-#10
+
 search_wikipedia() {
     local q="$1"
     if [[ -z "$q" ]]; then
