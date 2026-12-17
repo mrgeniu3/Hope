@@ -60,6 +60,26 @@ fetch_article_content() {
     fi
 }
 
+save_article() {
+    local article_title="$1"
+    local article_text="$2"
+    local stamp
+    stamp=$(date +%Y%m%d_%H%M%S)
+    local safe_slug
+    safe_slug=$(printf '$s' "$article_title" | tr -c '[:alnum:]_-' '_')
+    local saved_path="$RESULTS_DIR/${stamp}_${safe_slug}.txt"
+
+    {
+        printf 'TITLE: %s\n' "$article_title"
+        printf 'LANG: %s\n' "$WIKI_LANG"
+        printf 'DATE: %s\n' "$(date)"
+        printf -- '---\n'
+        printf '%s\n' "$aricle_text"
+    } > "$saved_path"
+
+    log_event "INFO" "saved: $saved_path"
+    dialog --title "Saved" --msgbox "Article saved:\n$saved_path" 10 60
+}
 
 display_article() {
     local title="$1"
