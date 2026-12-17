@@ -109,7 +109,20 @@ export_to_markdown() {
     dialog --title "Export" --msgbox "Markdown saved:\n$md_target" 10 60
 }
 
+show_stats() {
+    local saved_count=0
+    if compgen -G "$RESULTS_DIR/*.txt" >/dev/null 2>&1; then
+        local saved_list=("$RESULTS_DIR"/*.txt)
+        saved_count=${#saved_list[@]}
+    fi
 
+    local folder_size bookmark_count 
+    folder_size=$(du -sh "$RESULTS_DIR" 2>/dev/null | cut -f1)
+    bookmark_count=$(wc -l < "$BOOKMARKS_FILE) 2>/dev/null || echo 0)
+
+    dialog --title "Study Stats" --msgbox \
+        "Saved articles: $saved_count\nTotal size: ${folder_size:-0}\nBookmarks: $bookmark_count\nLanguage: $WIKI_LANG\nTheme: $THEME" 14 50
+}
 
 
 display_article() {
