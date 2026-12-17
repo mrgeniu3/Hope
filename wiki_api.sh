@@ -10,7 +10,6 @@ log_event() {
     printf '[%s] [%s] %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$severity" "$log_message" >> "$LOG_FILE"
 }
 
-
 urlencode() {
     local raw_input="$1"
     local encoded_str=""
@@ -32,7 +31,6 @@ urlencode() {
     printf '%s\n' "$encoded_str"
 }
 
-
 format_article_text() {
     local raw_html="$1"
     local cols
@@ -42,7 +40,6 @@ format_article_text() {
     stripped_text=$(printf '%s' "$raw_html" | sed -e 's/<[^>]*>//g' -e 's/&quot;/"/g' -e 's/&amp;/\&/g' -e 's/&lt;/</g' -e 's/&gt;/>/g')
     printf '%s\n' "$stripped_text" | fold -s -w "$cols"
 }
-
 
 fetch_article_content() {
     local article_title="$1"
@@ -81,6 +78,17 @@ save_article() {
     dialog --title "Saved" --msgbox "Article saved:\n$saved_path" 10 60
 }
 
+add_bookmark() {
+    local article_title="$1"
+    if grep -Fxq "$article_title" "$BOOKMARKS_FILE" 2>/dev/null; then
+        dialog --title "Bookmark" --msgbox "Already bookmarked." 8 40
+    else 
+        printf '%s\n' "$article_title" >> "$BOOKMARKS_FILE"
+        log_event "INFO" "bookmark: $article_title"
+        dialog --title "Bookmark" --msgbox "Bookmarked: $article_title" 8 40
+    fi
+} 
+
 display_article() {
     local title="$1"
     local mode="$2"
@@ -102,7 +110,6 @@ display_article() {
     less "$tmp"
     rm -f "$tmp"
 }
-
 
 search_wikipedia() {
     local q="$1"
