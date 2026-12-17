@@ -137,6 +137,16 @@ random_article() {
     display_article "$random_title" "full"
 }
 
+related_links() {
+    local article_title="$1"
+    local encoded_title
+    encoded_title=$(urlencode "$article_title")
+
+    local links_json linked_titles
+    links_json=$(curl -fsSL "https://${WIKI_LANG}.wikipedia.org/w/api.php?action=query&prop=links&titles=${encoded_title}&pllimit=15&format=json" 2>/dev/null)
+    linked_titles=$(printf '%s\n' "$links_json" | jq -r '.query.pages[].links[]?.title // empty')
+}
+
 display_article() {
     local title="$1"
     local mode="$2"
