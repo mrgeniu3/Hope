@@ -105,9 +105,12 @@ export_to_markdown() {
         grep -v -E '^(TITLE:|DATE:|---$)' "$source_txt"
     } > "$md_target"
 
-    log_event "INFO" exported: $md_target"
-    dilog ---title "Export" --msgbox "Markdown saved:\n$md_target" 10 60
+    log_event "INFO" "exported: $md_target"
+    dialog --title "Export" --msgbox "Markdown saved:\n$md_target" 10 60
 }
+
+
+
 
 display_article() {
     local title="$1"
