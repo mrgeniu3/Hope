@@ -19,7 +19,7 @@ urlencode() {
     for (( pos=0; pos<${#raw_input}; pos++ )); do 
         ch="${raw_input:pos:1}"
         case "$ch" in
-             [-_.~a-zA-Z0-0] )
+             [-_.~a-zA-Z0-9] )
                   encoded_str+="$ch"
                   ;;
             * )
@@ -39,7 +39,7 @@ format_article_text() {
     cols=$(tput cols 2>/dev/null || echo 80)
 
     local stripped_text
-    stripped_text=$(printf '%s' "raw_html" | sed -e 's/<[^>]*>//g' -e 's/&quot;/"/g' -e 's/&amp;/\&/g' -e 's/&lt;/</g' -e 's/&gt;/>/g')
+    stripped_text=$(printf '%s' "$raw_html" | sed -e 's/<[^>]*>//g' -e 's/&quot;/"/g' -e 's/&amp;/\&/g' -e 's/&lt;/</g' -e 's/&gt;/>/g')
     printf '%s\n' "$stripped_text" | fold -s -w "$cols"
 }
 
