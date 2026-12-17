@@ -87,7 +87,27 @@ add_bookmark() {
         log_event "INFO" "bookmark: $article_title"
         dialog --title "Bookmark" --msgbox "Bookmarked: $article_title" 8 40
     fi
-} 
+}
+
+export_to_markdown() {
+    local source_txt="$1"
+    local md_target="${source_txt%.txt}.md"
+    local title_line lang_line date_line
+
+    title_line=$(grep '^TITLE:' "$source_txt" | cut -d' ' -f2-)
+    lang_line=$(grep '^LANG:' "$source_txt" | cut -d' ' -f2-)
+    date_line=$(grep '^DATE:' "$source_txt" | cut -d' ' -f2-)
+
+    {
+        printf '# %s\n\n' "$title_line"
+        printf '> Lang: %s\n' "$lang_line"
+        printf '> Date: %s\n\n' "$date_line"
+        grep -v -E '^(TITLE:|DATE:|---$)' "$source_txt"
+    } > "$md_target"
+
+    log_event "INFO" exported: $md_target"
+    dilog ---title "Export" --msgbox "Markdown saved:\n$md_target" 10 60
+}
 
 display_article() {
     local title="$1"
