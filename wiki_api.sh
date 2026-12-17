@@ -124,7 +124,18 @@ show_stats() {
         "Saved articles: $saved_count\nTotal size: ${folder_size:-0}\nBookmarks: $bookmark_count\nLanguage: $WIKI_LANG\nTheme: $THEME" 14 50
 }
 
+random_article() {
+    local random_json random_title
+    random_json=$(curl -fsSL "https://${WIKI_LANG}.wikipedia.org/w/api.php?action=query&list=random&rnnamespace=0&rnlimit=1&format=json" 2>/dev/null)
+    random_title=$(printf '%s\n' "$random_json" | jq -r '.query.random[0].title // empty')
 
+    if [[ -z "$random_title" ]]; then
+        dialog --title "Error" --msgbox "Could not get random article." 8 40
+        return 1
+    fi
+
+    display_article "random_title "full"
+}
 
 display_article() {
     local title="$1"
