@@ -134,7 +134,7 @@ random_article() {
         return 1
     fi
 
-    display_article "random_title "full"
+    display_article "$random_title" "full"
 }
 
 display_article() {
