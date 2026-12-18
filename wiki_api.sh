@@ -223,11 +223,8 @@ search_wikipedia() {
     search_rows=$(printf '%s\n' "$search_json" | jq -r '.query.search[] | "\(.title)\t\(.snippet | gsub("<[^>]*>"; ""))"')
 
 
-    local results
-    results=$(echo "$resp" | jq -r '.query.search[] | "\(.title) - \(.snippet | gsub("<[^>]*>"; ""))"')
-
-    if [[ -z "$results" ]]; then
-        echo "No results."
+    if [[ -z "$search_rows" ]]; then
+        dialog --title "Results" --msgbox "No matching article found." 8 40
         return 1
     fi
 
