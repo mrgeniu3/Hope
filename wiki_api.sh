@@ -171,10 +171,11 @@ related_links() {
 }
 
 display_article() {
-    local title="$1"
-    local mode="$2"
-    local content
-    content=$(fetch_article_content "$title" "$mode")
+    local article_title="$1"
+    local fetch_mode="$2"
+    local article_body
+
+    article_body=$(fetch_article_content "$article_title" "$fetch_mode")
     if [[ -z "$content" ]] || [[ "$content" == "No "* ]]; then
         dialog --title "Error" --msgbox "Could not retrieve article." 10 50
         return
