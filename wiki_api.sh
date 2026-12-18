@@ -145,6 +145,29 @@ related_links() {
     local links_json linked_titles
     links_json=$(curl -fsSL "https://${WIKI_LANG}.wikipedia.org/w/api.php?action=query&prop=links&titles=${encoded_title}&pllimit=15&format=json" 2>/dev/null)
     linked_titles=$(printf '%s\n' "$links_json" | jq -r '.query.pages[].links[]?.title // empty')
+
+    if [[ -z "$linked_titles" ]]; then
+        dialog --title "Related" --msgbox "No related links found." 8 40
+        return 0
+    fi
+
+    local link_menu_items=()
+    local link_list=()
+    local idx=1
+    local link_name
+
+    while IFS= read -r link_name; do
+        [[ -z "$link_name" ]] && continue
+        link_list+=("$link_name")
+        link_menu_items+=("$idx" "$link_name")
+        ((idx++))
+    done <<< "$linked_titles"
+
+   local picked_idx
+   picked_idx=$(dialog --title "Related Links" --menu "Pick one:" 20 70 10 "${link_menu_items[@]}" 3>&1 1>&2 2>&3) || return 0
+
+   local selected_link="${link_list[$((picked_idx - 1))]}"
+   [[ -n "$selected_link" ]] && display_article "$selected_link" "full"
 }
 
 display_article() {
