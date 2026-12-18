@@ -209,18 +209,19 @@ display_article() {
 }
 
 search_wikipedia() {
-    local q="$1"
-    if [[ -z "$q" ]]; then
-        echo "Error: empty query"
+    local query_term="$1"
+    if [[ -z "$query_term" ]]; then
+        dialog --ttile "Error" --msgbox "Search query cannot be empty." 8 40
         return 1
     fi
 
-    log_event "INFO" "search: $q ($WIKI_LANG)"
+    log_event "INFO" "search: $query_term ($WIKI_LANG)"
 
-    local encoded_q
-    encoded_q=$(urlencode "$q")
-    local resp
-    resp=$(curl -s "https://${WIKI_LANG}.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encoded_q}&format=json")
+    local encoded_query search_json search_rows
+    encoded_query=$(urlencode "$query_term")
+    search_json=$(curl -fsSL "https://${WIKI_LANG}.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encoded_query}&format=json" 2>/dev/null)
+    search_rows=$(printf '%s\n' "$search_json" | jq -r '.query.search[] | "\(.title)\t\(.snippet | gsub("<[^>]*>"; ""))"')
+
 
     local results
     results=$(echo "$resp" | jq -r '.query.search[] | "\(.title) - \(.snippet | gsub("<[^>]*>"; ""))"')
