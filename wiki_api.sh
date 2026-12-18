@@ -178,19 +178,20 @@ display_article() {
     article_body=$(fetch_article_content "$article_title" "$fetch_mode")
     if [[ -z "$content" ]] || [[ "$content" == "No "* ]]; then
         dialog --title "Error" --msgbox "Could not retrieve article." 10 50
-        return
+        return 1
     fi
-    local fmt
-    fmt=$(format_article_text "$content")
-    local tmp
-    tmp=$(mktemp)
+    local wrapped_body temp_reader_file
+    wrapped_body=$(format_article_text "$article_body")
+    temp_reader_file=$(mktemp)
+
     {
-        echo "=== $title ($WIKI_LANG) ==="
-        echo ""
-        echo "$fmt"
-    } > "$tmp"
-    less "$tmp"
-    rm -f "$tmp"
+        printf '=== %s (%s) ===\n\n' "$article_title" "$WIKI_LANG"
+        printf '%s\n\n---\n' "$wrapped_body"
+        printf "Press 'q' to quit. After reading, you can save or bookmark.\n"
+    } > "$temp_reader_file"
+
+    less "$temp_reader_file"
+    rm -f "$temp_reader_file"
 }
 
 search_wikipedia() {
