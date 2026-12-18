@@ -192,6 +192,20 @@ display_article() {
 
     less "$temp_reader_file"
     rm -f "$temp_reader_file"
+
+    local post_action
+    post_action=$(dialog --title "Action" --menu "What do you want to do?" 12 50 2 \
+    1 "Save Article" \
+    2 "Bookmark Title" \
+    3 "Related Links" \
+    4 "Nothing" \
+    3>&1 1>&2 2>&3) || return 0
+
+    case "$post_action" in
+    1) save_article "$article_title" "$article_body" ;;
+    2) add_bookmark "$article_title" ;;
+    3) related_links "$article_title" ;;
+    esac
 }
 
 search_wikipedia() {
