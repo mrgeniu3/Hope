@@ -260,5 +260,5 @@ search_wikipedia() {
         selected_mode="summary"
     fi
 
-    display_article "$sel" "$m"
+    display_article "$chosen_title" "$selected_mode"
 }
