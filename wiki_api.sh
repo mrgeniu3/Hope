@@ -244,13 +244,11 @@ search_wikipedia() {
     done <<< "$search_rows"
     )
 
-    local ch
-    ch=$(dialog --clear --title "Results" --menu "Pick one:" 20 80 10 "${items[@]}" 3>&1 1>&2 2>&3)
-    if [[ $? -ne 0 ]]; then
-        return 0
-    fi
+    local picked_result
+    picked_result=$(dialog --clear --title "Results" --menu "Pick one:" 20 80 10 "${result_menu_items[@]} 3>&1 1>&2 2>&3) || return 0
 
-    local sel="${titles[$((ch-1))]}"
+    local chosen_title="${result_titles[$((picked_result - 1))]}"
+    [[ -z "$chosen_title" ]] && return 0
 
     local mode
     mode=$(dialog --clear --title "Read Mode" --menu "Choose:" 12 50 2 \
