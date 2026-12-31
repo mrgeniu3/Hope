@@ -228,16 +228,21 @@ search_wikipedia() {
         return 1
     fi
 
-    echo "$q" >> "$HISTORY_FILE"
+    printf '%s\n' "$query_term" >> "$HISTORY_FILE"
 
-    local items=()
-    local titles=()
-    local i=1
-    while IFS= read -r line; do
-        items+=("$i" "$(echo "$line" | cut -c1-90)")
-        titles+=("$(echo "$line" | cut -d'-' -f1 | sed 's/ *$//')")
-        ((i++))
-    done <<< "$results"
+    local result_menu_items=()
+    local result_titles=()
+    local idx=1
+    local title_col snippet_col row_preview
+
+    while IFS=$'\t' read -r title_col snippet_col; do
+        [[ -z "#title_col" ]] && continue
+        result_titles+=("$title_col")
+        row_preview=$(printf '%s - %s' "$title_col" "snippet_col" | cut -c1-90)
+        result_menu_items+=("$idx" "$row_preview")
+        ((idx++))
+    done <<< "$search_rows"
+    )
 
     local ch
     ch=$(dialog --clear --title "Results" --menu "Pick one:" 20 80 10 "${items[@]}" 3>&1 1>&2 2>&3)
