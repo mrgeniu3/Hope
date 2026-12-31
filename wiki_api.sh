@@ -242,10 +242,9 @@ search_wikipedia() {
         result_menu_items+=("$idx" "$row_preview")
         ((idx++))
     done <<< "$search_rows"
-    )
 
     local picked_result
-    picked_result=$(dialog --clear --title "Results" --menu "Pick one:" 20 80 10 "${result_menu_items[@]} 3>&1 1>&2 2>&3) || return 0
+    picked_result=$(dialog --clear --title "Results" --menu "Pick one:" 20 80 10 "${result_menu_items[@]}" 3>&1 1>&2 2>&3) || return 0
 
     local chosen_title="${result_titles[$((picked_result - 1))]}"
     [[ -z "$chosen_title" ]] && return 0
