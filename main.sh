@@ -4,9 +4,6 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}") && pwd)"
 source "$SCRIPT_DIR/config.sh"
 source "$SCRIPT_DIR/wiki_api.sh"
 
-RED='\033[0;31m'
-GREEN='\033[0;32m'
-NC='\033[0m'
 
 show_history() {
     if [[ -s "$HISTORY_FILE" ]]; then
@@ -14,6 +11,23 @@ show_history() {
     else
         dialog --title "History" --msgbox "Empty." 8 30
     fi
+}
+
+check_deps() {
+    local missing_pkgs=()
+    local required_cmd 
+
+    for required_cmd in curl jq dialog less; do
+        if ! command -v "$required_cmd" >/dev/null 2>&1; then
+            missing_pkgs+=("$required_cmd")
+        fi 
+    done 
+
+    if [[ ${#missing_pkgs[@]} -gt 0 ]]; then
+        printf 'Missing: %s\n' "${missing_pkgs[*]}"
+        printf 'Install with: sudo apt install %s\n' "${missing_pkgs[*]}"
+        exit 1
+    fi 
 }
 
 show_saved_results() {
