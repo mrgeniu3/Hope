@@ -1,7 +1,8 @@
 #!/bin/bash
 
-source ./config.sh
-source ./wiki_api.sh
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}") && pwd)"
+source "$SCRIPT_DIR/config.sh"
+source "$SCRIPT_DIR/wiki_api.sh"
 
 RED='\033[0;31m'
 GREEN='\033[0;32m'
