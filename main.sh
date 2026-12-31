@@ -3,12 +3,10 @@
 source ./config.sh
 source ./wiki_api.sh
 
-#11
 RED='\033[0;31m'
 GREEN='\033[0;32m'
 NC='\033[0m'
 
-#12
 show_history() {
     if [[ -s "$HISTORY_FILE" ]]; then
         dialog --title "History" --textbox "$HISTORY_FILE" 20 60
@@ -17,7 +15,6 @@ show_history() {
     fi
 }
 
-#13
 show_saved_results() {
     local files=("$RESULTS_DIR"/*.txt)
     if [[ ! -e "${files[0]}" ]]; then
@@ -35,7 +32,6 @@ show_saved_results() {
     fi
 }
 
-#14
 change_language() {
     local ch
     ch=$(dialog --clear --title "Language" --menu "Select:" 15 50 3 \
@@ -61,7 +57,6 @@ change_language() {
     dialog --title "OK" --msgbox "Language: $WIKI_LANG" 8 30
 }
 
-# 15
 while true; do
     ch=$(dialog --clear --title "Hope TTY Client" \
       --menu "Select:" 17 55 5 \
