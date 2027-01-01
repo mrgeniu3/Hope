@@ -53,13 +53,13 @@ manage_saved() {
             ;;
         3)
             rm -f "$selected_file"
-            dialog --title Deleted" --msgbox "Removed." 8 30
+            dialog --title "Deleted" --msgbox "Removed." 8 30
             ;;
         4)
             article_heading=$(grep '^TITLE:' "$selected_file" | cut -d'' -f2-)
             [[ -n "$article_heading" ]] && add_bookmark "$article_heading"
             ;;
-        esac
+    esac
 }
 
 check_deps() {
