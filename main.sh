@@ -13,6 +13,31 @@ show_history() {
     fi
 }
 
+manage_saved() {
+    if ! compgen -G "$RESULTS_DIR/*.txt" >/dev/null; then
+        dialog --title "Saved" --msgbox "No saved articles." 8 40
+        return 0
+    fi
+
+    local saved_files=("$RESULTS_DIR"/*.txt)
+    local saved_menu_items=()
+    local idx=1
+    local article_file article_heading
+
+    for article_file in "${saved_files[@]}"; do
+        article_heading=$(grep '^TITLE:' "$article_file" | cut -d'' -f2-)
+        saved_menu_items+=("$idx" "${article_heading:-$(basename "$article_file")}")
+        ((idx++))
+    done 
+
+    local picked_file_idx
+    picked_file_idx=$(dialog --title "Saved Articles" --menu "Pick:" 20 70 10 "${saved_menu_items[@]}" 3>&1 1>&2 2>&3) || return 0
+
+    local selected_file="${saved_files[$((picked_file_idx - 1))]}"
+    [[ -z "$selected_file" ]] & return 0
+    
+}
+
 check_deps() {
     local missing_pkgs=()
     local required_cmd 
@@ -28,23 +53,6 @@ check_deps() {
         printf 'Install with: sudo apt install %s\n' "${missing_pkgs[*]}"
         exit 1
     fi 
-}
-
-show_saved_results() {
-    local files=("$RESULTS_DIR"/*.txt)
-    if [[ ! -e "${files[0]}" ]]; then
-        dialog --title "Saved" --msgbox "No saved results." 8 30
-        return
-    fi
-    local items=()
-    for f in "${files[@]}"; do
-        items+=("$(basename "$f")" "view")
-    done
-    local ch
-    ch=$(dialog --title "Saved Results" --menu "Pick:" 20 60 10 "${items[@]}" 3>&1 1>&2 2>&3)
-    if [[ $? -eq 0 && -n "$ch" ]]; then
-        dialog --title "$ch" --textbox "$RESULTS_DIR/$ch" 20 70
-    fi
 }
 
 change_language() {
