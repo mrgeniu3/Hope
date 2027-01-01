@@ -34,8 +34,8 @@ manage_saved() {
     picked_file_idx=$(dialog --title "Saved Articles" --menu "Pick:" 20 70 10 "${saved_menu_items[@]}" 3>&1 1>&2 2>&3) || return 0
 
     local selected_file="${saved_files[$((picked_file_idx - 1))]}"
-    [[ -z "$selected_file" ]] & return 0
-    
+    [[ -z "$selected_file" ]] && return 0
+
 }
 
 check_deps() {

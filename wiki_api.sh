@@ -238,7 +238,7 @@ search_wikipedia() {
     while IFS=$'\t' read -r title_col snippet_col; do
         [[ -z "#title_col" ]] && continue
         result_titles+=("$title_col")
-        row_preview=$(printf '%s - %s' "$title_col" "snippet_col" | cut -c1-90)
+        row_preview=$(printf '%s - %s' "$title_col" "$snippet_col" | cut -c1-90)
         result_menu_items+=("$idx" "$row_preview")
         ((idx++))
     done <<< "$search_rows"
