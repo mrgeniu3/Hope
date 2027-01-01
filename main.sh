@@ -104,6 +104,23 @@ change_language() {
     dialog --title "OK" --msgbox "Language: $WIKI_LANG" 8 30
 }
 
+change_theme() {
+    local theme_choice
+    theme_choice=$(dialog --clear --title "Theme" --menu "Select:" 15 50 2 \
+      1 "Dark" \
+      2 "Light" \
+      3>&1 1>&2 2>&3) || return 0
+      
+    case "$theme_choice" in
+        1) THEME="dark" ;;
+        2) THEME="light" ;;
+        *) return 0 ;;
+    esac 
+    
+    printf '%n\n' "$THEME" > "$THEME_FILE"
+    apply_theme
+    dialog --title "OK" --msgbox "Theme: $THEME" 8 30
+}
 while true; do
     ch=$(dialog --clear --title "Hope TTY Client" \
       --menu "Select:" 17 55 5 \
@@ -130,5 +147,6 @@ while true; do
         2) show_history ;;
         3) show_saved_results ;;
         4) change_language ;;
+        5) change_theme ;;
     esac
 done
