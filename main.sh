@@ -36,6 +36,30 @@ manage_saved() {
     local selected_file="${saved_files[$((picked_file_idx - 1))]}"
     [[ -z "$selected_file" ]] && return 0
 
+    local file_action
+    file_action=$(dialog --title "Action" --menu "Choose:" 14 50 4 \
+        1 "Read" \
+        2 "Export to Markdown" \
+        3 "Delete" \
+        4 "Bookmark" \
+        3>&1 1>&2 2>&3) || return 0
+    
+    case "$file_action" in
+        1)
+            less "$selected_file"
+            ;;
+        2)
+            export_to_markdown "$selected_file"
+            ;;
+        3)
+            rm -f "$selected_file"
+            dialog --title Deleted" --msgbox "Removed." 8 30
+            ;;
+        4)
+            article_heading=$(grep '^TITLE:' "$selected_file" | cut -d'' -f2-)
+            [[ -n "$article_heading" ]] && add_bookmark "$article_heading"
+            ;;
+        esac
 }
 
 check_deps() {
